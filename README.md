@@ -16,6 +16,10 @@ Production Windows PowerShell 5.1 / 7+ workstation diagnostics, critical service
 
 ## Sample Output (`Reports\HealthCheck_*.csv`)
 
+<img width="1912" height="852" alt="Workstation health" src="https://github.com/user-attachments/assets/5d87cf19-7021-4a9e-8ffa-d0f2fbfce0e1" />
+
+
+
     ComputerName    : 6IXTECH
     OSVersion       : Microsoft Windows 11 Pro
     UptimeDays      : 2.4
