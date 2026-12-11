@@ -1,17 +1,27 @@
 ﻿# PS-WorkstationHealth
 
-Production PowerShell 5.1 / 7+ workstation diagnostics and safe temporary file cleanup utility.
+Production Windows PowerShell 5.1 / 7+ workstation diagnostics, critical service monitor, and safe temporary file cleanup utility.
 
-## Features
-- **Hardware & OS Telemetry:** Captures CPU load, free RAM, `C:` drive capacity, OS build, and uptime via CIM.
-- **Pending Reboot Detection:** Inspects Windows Update, Component-Based Servicing, and Session Manager registry flags.
-- **Critical Service Monitoring:** Warns when core Windows services (`wuauserv`, `BITS`, `Winmgmt`, `EventLog`, `Dnscache`, `mpssvc`) are stopped.
-- **Safe Temp Cleanup:** Uses `-LiteralPath`, skips NTFS junctions/reparse points, and supports `-WhatIf` dry runs.
+## Prerequisites & Permissions
+- **OS & PowerShell:** Windows 10 / 11 or Windows Server 2016+ with PowerShell 5.1 or 7+.
+- **Permissions:** Standard user permissions read hardware/OS telemetry; **Local Administrator** is recommended to clean `$env:SystemRoot\Temp` and read all servicing registry keys.
 
 ## Usage
 
-    # Preview temp file cleanup without deleting anything or writing files:
+    # Preview temp file cleanup without deleting files or exporting CSVs:
     .\Invoke-WorkstationHealthCheck.ps1 -CleanTempFiles -WhatIf
 
-    # Run health check + safe cleanup and save timestamped CSV report:
+    # Run full diagnostics + safe cleanup and export timestamped CSV report:
     .\Invoke-WorkstationHealthCheck.ps1 -CleanTempFiles
+
+## Sample Output (`Reports\HealthCheck_*.csv`)
+
+    ComputerName    : 6IXTECH
+    OSVersion       : Microsoft Windows 11 Pro
+    UptimeDays      : 2.4
+    CPULoadPct      : 11.2
+    FreeRAM_GB      : 48.6
+    FreeDiskC_GB    : 612.4
+    PendingReboot   : False
+    StoppedServices : None
+    HealthStatus    : HEALTHY
