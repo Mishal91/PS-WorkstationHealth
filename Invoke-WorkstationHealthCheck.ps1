@@ -8,11 +8,16 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [switch]$CleanTempFiles,
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot "Reports"),
+    [string]$OutputDirectory,
     [string[]]$CriticalServices = @('wuauserv', 'BITS', 'Winmgmt', 'EventLog', 'Dnscache', 'mpssvc')
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path $MyInvocation.MyCommand.Path -Parent }
+    $OutputDirectory = Join-Path $scriptDir "Reports"
+}
 
 function Test-PendingReboot {
     $rebootKeys = @(
@@ -42,7 +47,6 @@ function Remove-TempFilesSafely {
             continue
         }
 
-        # Walk directory tree manually while skipping junctions/symlinks (ReparsePoints)
         $queue = [System.Collections.Generic.Queue[string]]::new()
         $queue.Enqueue($rootItem.FullName)
 
@@ -96,7 +100,6 @@ $totalDiskGB = [math]::Round(($disk.Size / 1GB), 2)
 $uptimeDays = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)
 $pendingReboot = Test-PendingReboot
 
-# Check critical services
 $stoppedServices = @()
 foreach ($svcName in $CriticalServices) {
     $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
